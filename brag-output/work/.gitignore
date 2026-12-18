@@ -1,0 +1,9 @@
+frames*/
+stills/
+shots/
+check/
+*.wav
+*.png
+*.log
+cut*.mp4
+dom-*.html

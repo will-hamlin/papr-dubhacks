@@ -1,0 +1,3 @@
+Ask papr for a 65W USB-C charger under $40. It compiles that into formal requirements, then has Z3 prove which listings qualify, with a proof receipt for every decision. In our demo, one of the listings is a stapler. It did not qualify.
+
+github.com/will-hamlin/papr-dubhacks

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>papr brag · 5:4</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --W: 1350px; --L: calc(96px + (var(--W) - 1350px) * .12); }
+  html, body { width: var(--W); height: 1080px; overflow: hidden; background: #111f31; }
+  #stage { position: absolute; left: 0; top: 0; width: var(--W); height: 1080px; overflow: hidden; perspective: 1800px; background: #111f31; }
+  .scene { position: absolute; inset: 0; overflow: hidden; display: none; transform-origin: 8% 50%; backface-visibility: hidden; }
+  .serif { font-family: 'Liberation Serif', 'Times New Roman', serif; }
+  .sans { font-family: Inter, 'Liberation Sans', Arial, sans-serif; }
+  .w { display: inline-block; white-space: pre; }
+  .ink { color: #111f31; }
+
+  /* hook */
+  #s-hook { background: #fff; }
+  #hook { position: absolute; left: calc((var(--W) - 1158px) / 2); top: 282px; transform-origin: 0 50%; }
+  #hook .l1 { font-size: 138px; line-height: 1.06; letter-spacing: -2px; }
+  #h2 { position: relative; display: inline-block; margin-top: 64px; font-size: 138px; line-height: 1.06; letter-spacing: -2px; font-style: italic; }
+  #h2 .hl { position: absolute; left: -22px; right: -26px; top: 6px; bottom: -8px; background: #beddff; transform-origin: 0 50%; }
+  #h2 .tx { position: relative; }
+
+  /* reveal */
+  #s-reveal { background: #beddff; }
+  #rv-logo { position: absolute; left: calc((var(--W) - 920px) / 2); top: 300px; width: 920px; }
+  #rv-sub { position: absolute; left: 0; right: 0; top: 690px; text-align: center; font-size: 62px; letter-spacing: -.5px; }
+
+  /* app */
+  #s-app { background: #fff; }
+  #band { position: absolute; left: 0; top: 0; width: var(--W); height: 180px; background: #fff; border-bottom: 2px solid #111f31; }
+  #band .kick { position: absolute; left: 64px; top: 38px; font-size: 17px; font-weight: 600; letter-spacing: 3.2px; color: #38516b; }
+  #band .cap { position: absolute; left: 62px; top: 72px; font-size: 62px; letter-spacing: -.6px; white-space: nowrap; }
+  #band .mark { position: absolute; right: 60px; top: 54px; height: 72px; }
+  #appview { position: absolute; left: 0; top: 180px; width: var(--W); height: 900px; overflow: hidden; background: #8d939b; }
+  #app { position: absolute; left: calc((var(--W) - 2160px) / 2); top: 0; width: 1350px; height: 563px; border: 0; transform: scale(1.6); transform-origin: 0 0; }
+  #edge { position: absolute; left: 0; top: 0; width: 70px; height: 1080px; z-index: 50; display: none; background: linear-gradient(90deg, #111f3100, #111f3138); }
+  #cursor { position: absolute; left: 0; top: 0; width: 50px; height: 50px; z-index: 5; filter: drop-shadow(0 3px 5px #0006); }
+  #ripple { position: absolute; left: 0; top: 0; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 5px solid #beddff; background: #beddff55; z-index: 4; }
+
+  /* outro */
+  #s-outro { background: #fff; }
+  #o-col { position: absolute; right: 0; top: 0; width: calc(var(--W) * .2222); height: 1080px; background: #beddff; }
+  #o-mark { position: absolute; left: calc(50% - 88px); top: 440px; width: 176px; }
+  #o-dub { position: absolute; left: 0; right: 0; bottom: 78px; text-align: center; font-size: 19px; font-weight: 500; letter-spacing: 1.4px; }
+  #o-kick { position: absolute; left: var(--L); top: 96px; font-size: 21px; font-weight: 500; letter-spacing: 1.6px; }
+  #o-logo { position: absolute; left: calc(var(--L) - 10px); top: 196px; width: 760px; transform-origin: 0 50%; }
+  #o-line { position: absolute; left: var(--L); top: 520px; font-size: 76px; line-height: 1.12; letter-spacing: -1px; }
+  #o-cta { position: absolute; left: var(--L); top: 752px; font-size: 48px; font-style: italic; }
+  #o-url { position: absolute; left: var(--L); bottom: 78px; font-size: 25px; font-weight: 500; letter-spacing: .2px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="edge"></div>
+
+  <div class="scene" id="s-hook">
+    <div id="hook" class="serif ink">
+      <div class="l1" data-words>AI agents can</div>
+      <div class="l1" data-words>buy things now.</div>
+      <div id="h2"><span class="hl"></span><span class="tx" data-words>Make them prove it.</span></div>
+    </div>
+  </div>
+
+  <div class="scene" id="s-reveal">
+    <img id="rv-logo" src="papr-logo.svg" alt="">
+    <div id="rv-sub" class="serif ink" data-words>Proof-based purchasing for AI agents.</div>
+  </div>
+
+  <div class="scene" id="s-app">
+    <div id="appview"><iframe id="app" src="app.html" scrolling="no"></iframe></div>
+    <div id="band">
+      <div class="kick sans" data-in="8" data-out="12">01 / REQUEST</div>
+      <div class="kick sans" data-in="12" data-out="16">02 / FORMALIZE</div>
+      <div class="kick sans" data-in="16" data-out="24">03 / VERIFY</div>
+      <div class="kick sans" data-in="24" data-out="29">04 / RECORD</div>
+      <div class="cap serif ink" data-in="8.15" data-out="12" data-words>Ask in plain English.</div>
+      <div class="cap serif ink" data-in="12" data-out="16" data-words>It compiles into formal requirements.</div>
+      <div class="cap serif ink" data-in="16" data-out="21.5" data-words>Z3 proves which listings qualify.</div>
+      <div class="cap serif ink" data-in="21.5" data-out="24" data-words>The stapler did not.</div>
+      <div class="cap serif ink" data-in="24" data-out="29" data-words>Every decision leaves a proof receipt.</div>
+      <img class="mark" src="papr-mark.svg" alt="">
+    </div>
+    <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2.5v17.2l4.6-4.2 3 6.8 3-1.3-3-6.7h6.3L4 2.5Z" fill="#111f31" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    <div id="ripple"></div>
+  </div>
+
+  <div class="scene" id="s-outro">
+    <div id="o-col"><img id="o-mark" src="papr-mark.svg" alt=""><div id="o-dub" class="sans ink">DUBHACKS 2026</div></div>
+    <div id="o-kick" class="sans ink">PROOF-BASED PURCHASING</div>
+    <img id="o-logo" src="papr-logo.svg" alt="">
+    <div id="o-line" class="serif ink"><div data-words>agentic efficiency,</div><div data-words>academic accuracy</div></div>
+    <div id="o-cta" class="serif ink" data-words>Bring us your next purchase order.</div>
+    <div id="o-url" class="sans ink">github.com/will-hamlin/papr-dubhacks</div>
+  </div>
+</div>
+
+<script>
+// ---------- format ----------
+const W = +new URLSearchParams(location.search).get('w') || 1350;   // 1350 = 5:4, 1728 = 8:5 (height is always 1080)
+document.documentElement.style.setProperty('--W', W + 'px');
+
+// ---------- timing ----------
+const BPM = 100, BEAT = 60 / BPM, FPS = 30, TOTAL_BEATS = 36;
+const B = n => n * BEAT;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, t0, dur) => clamp((t - t0) / dur);
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const fx = u => ((ax * u + bx) * u + cx) * u, fy = u => ((ay * u + by) * u + cy) * u;
+  return x => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1, u = x;
+    for (let i = 0; i < 24; i++) { const v = fx(u); if (Math.abs(v - x) < 1e-5) break; v < x ? lo = u : hi = u; u = (lo + hi) / 2; } return fy(u); };
+}
+const paper = bezier(.16, 1, .3, 1);            // the pitch deck's easing
+const io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+// split marked lines into words
+$$('[data-words]').forEach(el => { el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' '); });
+
+// the deck's ink-in: rise 18px, un-blur, fade in
+function ink(el, t, t0, dur = .4) {
+  const p = paper(prog(t, t0, dur));
+  el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * 18}px)`; el.style.filter = p < 1 ? `blur(${(1 - p) * 3}px)` : 'none';
+}
+function inkWords(el, t, t0, stagger = .05, dur = .35) { $$('.w', el).forEach((w, i) => ink(w, t, t0 + i * stagger, dur)); }
+// the deck's logo-in: wipe from the left
+function logoIn(el, t, t0, dur = .75, extra = '') {
+  const p = paper(prog(t, t0, dur));
+  el.style.opacity = clamp(p * 3); el.style.clipPath = `inset(0 ${(1 - p) * 100}% 0 0)`; el.style.transform = `translateY(${(1 - p) * 12}px) ${extra}`;
+}
+
+// ---------- scenes ----------
+const scenes = [
+  { el: $('#s-hook'), t0: 0, t1: B(4) },
+  { el: $('#s-reveal'), t0: B(4), t1: B(8) },
+  { el: $('#s-app'), t0: B(8), t1: B(28) },
+  { el: $('#s-outro'), t0: B(28), t1: B(TOTAL_BEATS) + 9 },
+];
+const IN = .7, OUT = .7;
+const edge = $('#edge');
+function sceneFrame(t) {
+  let edgeX = null, edgeA = 0;
+  scenes.forEach((s, i) => {
+    const on = t >= s.t0 && t < s.t1 + OUT;
+    s.el.style.display = on ? 'block' : 'none';
+    if (!on) return;
+    s.el.style.zIndex = i + 1;
+    s.el.style.opacity = 1; s.el.style.clipPath = 'none'; s.el.style.transform = 'none';
+    if (i > 0 && t >= s.t0 && t < s.t0 + IN) {   // paper-in: an opaque sheet wipes over the old one (no double exposure)
+      const p = paper(prog(t, s.t0, IN));
+      s.el.style.clipPath = `inset(0 0 0 ${(1 - p) * 100}%)`;
+      edgeX = (1 - p) * W; edgeA = 1 - p;
+    }
+  });
+  edge.style.display = edgeX == null ? 'none' : 'block';
+  if (edgeX != null) { edge.style.transform = `translateX(${edgeX - 70}px)`; edge.style.opacity = Math.min(1, edgeA * 4); }
+}
+
+// ---------- hook / reveal / outro ----------
+const hookLines = $$('#hook .l1'), h2 = $('#h2');
+function hookFrame(t) {
+  inkWords(hookLines[0], t, 0.0, .05, .34);
+  inkWords(hookLines[1], t, 0.15, .05, .34);
+  const p = paper(prog(t, B(1.5), .32));
+  $('.hl', h2).style.transform = `scaleX(${p})`;
+  inkWords($('.tx', h2), t, B(1.5) + .02, .035, .28);
+  $('#hook').style.transform = `scale(${1 + .012 * prog(t, 0, B(4))})`;
+}
+function revealFrame(t) {
+  logoIn($('#rv-logo'), t, B(4) + .08, .8);
+  inkWords($('#rv-sub'), t, B(4.5), .05, .35);
+}
+function outroFrame(t) {
+  ink($('#o-kick'), t, B(28) + .12, .45);
+  logoIn($('#o-logo'), t, B(28) + .15, .85, `scale(${1 + .012 * prog(t, B(28), B(8))})`);
+  ink($('#o-mark'), t, B(28) + .3, .5); ink($('#o-dub'), t, B(28) + .4, .5);
+  const lines = $$('#o-line [data-words]');
+  inkWords(lines[0], t, B(29.5), .06, .38); inkWords(lines[1], t, B(29.5) + .14, .06, .38);
+  inkWords($('#o-cta'), t, B(31), .05, .36);
+  ink($('#o-url'), t, B(32), .45);
+}
+
+// ---------- app (the real demo page, staged) ----------
+const frame = $('#app'); let doc, win, A = null;
+const SCALE = 1.6, OFF_X = (W - 1350 * SCALE) / 2, OFF_Y = 180;
+const REQUEST_TEXT = '65W USB-C charger under $40';
+function initApp() {
+  doc = frame.contentDocument; win = frame.contentWindow;
+  $('#staging', doc).textContent = `
+    html, body, dialog { scrollbar-width: none; } ::-webkit-scrollbar { display: none; }
+    #request-dialog .payload-details, #request-dialog .destination-line, #request-dialog .request-history-details,
+    #details-dialog > .payload-details { display: none; }
+    #request-text.staged-focus { outline: 2px solid #9db8f2; outline-offset: 1px; }
+    .proof-overview { position: sticky; top: -14px; z-index: 2; box-shadow: 0 0 0 14px #fff; }
+    .staged-mark { background: linear-gradient(#beddff, #beddff) no-repeat 0 50% / 0% 100%; box-decoration-break: clone; -webkit-box-decoration-break: clone; }`;
+  const early = JSON.parse($('#early-state', doc).textContent);
+  const det = $('#details-dialog', doc), req = $('#request-dialog', doc);
+  $('#request-text', doc).rows = 2;
+  const finalSummary = $('#verification-summary', doc);
+  const earlySummary = doc.createElement('div'); earlySummary.innerHTML = early.summary; finalSummary.before(earlySummary);
+  const cards = $$('.candidate-review', det).map(card => ({
+    card, badge: $('.proof-badge', card),
+    verdict: [...card.children].filter(c => c.matches('.candidate-outcome, .proof-reason, .failed-conditions') || (c.matches('.verification-note') && /Missing evidence/.test(c.textContent))),
+    proven: !!$('.proof-badge.proven', card), record: $('.proof-details', card),
+  }));
+  const receiptLine = $$('.evidence-source', cards[2].record).find(p => /Proof receipt/.test(p.textContent));
+  receiptLine.innerHTML = `<span class="staged-mark">${receiptLine.textContent}</span>`;
+  A = { det, req, early, finalSummary, earlySummary, cards, text: $('#request-text', doc), send: $('#send-request', doc),
+    desc: $('#receipt-description', det), note: $('#tracking-note', det), dl: $('#download-proof', det),
+    finalDesc: $('#receipt-description', det).textContent, finalNote: $('#tracking-note', det).textContent,
+    reqCard: $('.requirements-card', det), chips: $$('.requirement-tags li', det), overview: $('.proof-overview', det),
+    proven: $('.proof-metric.proven strong', det), rejected: $('.proof-metric.rejected strong', det),
+    below: $$('#verification-summary > .verification-note', det)[1], mark: $('.staged-mark', receiptLine) };
+}
+const V = [17, 19, 21];   // verdict beats for the three listings
+function pop(el, t, t0, from = 1.5, dur = .26) { const p = paper(prog(t, t0, dur)); el.style.opacity = clamp(p * 2); el.style.transform = `scale(${from + (1 - from) * p})`; }
+// dialog-relative top of an element, independent of current scroll
+function topIn(dlg, el) { return el.getBoundingClientRect().top - dlg.getBoundingClientRect().top + dlg.scrollTop; }
+function seg(t, keys) { // keys: [startTime, value] with eased 0.5s moves
+  let v = keys[0][1];
+  for (let i = 1; i < keys.length; i++) { const [t0, target, dur = .5] = keys[i]; v = v + (target - v) * io(prog(t, t0, dur)); }
+  return v;
+}
+function appFrame(t) {
+  const b = t / BEAT;
+  const inRequest = b < 12;
+  // which dialog is open
+  if (inRequest) { if (A.det.open) A.det.close(); if (!A.req.open) A.req.showModal(); }
+  else { if (A.req.open) A.req.close(); if (!A.det.open) A.det.showModal(); }
+  doc.activeElement && doc.activeElement.blur && doc.activeElement.blur();
+
+  // --- request dialog ---
+  const typed = b < 8.5 ? 0 : Math.min(REQUEST_TEXT.length, Math.floor((b - 8.5) * 12 + 1e-6) + 1);
+  A.text.value = REQUEST_TEXT.slice(0, typed);
+  A.text.classList.toggle('staged-focus', b >= 8.35 && b < 10.9);
+  const hover = b >= 10.7, press = prog(t, B(11), .09) - prog(t, B(11) + .09, .14);
+  A.send.style.background = hover ? 'var(--accent-strong)' : ''; A.send.style.borderColor = hover ? 'var(--accent-strong)' : '';
+  A.send.style.transform = `scale(${1 - .04 * press})`;
+  const exit = io(prog(t, B(11.55), .25));
+  A.req.style.opacity = 1 - exit; A.req.style.transform = `translateY(${-10 * exit}px) scale(${1 - .02 * exit})`;
+
+  if (inRequest) return;
+  // --- verification dialog ---
+  const enter = paper(prog(t, B(12), .32));
+  A.det.style.opacity = clamp(enter * 1.6); A.det.style.transform = enter < 1 ? `translateY(${(1 - enter) * 14}px) scale(${.975 + .025 * enter})` : 'none';
+  const done = b >= 13;
+  A.desc.textContent = done ? A.finalDesc : A.early.desc;
+  A.note.textContent = done ? A.finalNote : A.early.note;
+  A.dl.disabled = !done;
+  A.earlySummary.style.display = done ? 'none' : ''; A.finalSummary.style.display = done ? '' : 'none';
+  if (!done) { A.det.scrollTop = 0; return; }
+
+  ink(A.finalSummary.firstElementChild, t, B(13), .3);
+  ink(A.reqCard, t, B(13), .4);
+  A.chips.forEach((c, i) => pop(c, t, B(13.5 + i * .5), .6, .3));
+  ink(A.overview, t, B(15), .35);
+  ink(A.below, t, B(15.5), .3);
+  A.proven.textContent = b >= V[0] ? '1' : '0';
+  A.rejected.textContent = b >= V[2] ? '2' : b >= V[1] ? '1' : '0';
+  A.proven.style.display = A.rejected.style.display = 'inline-block'; A.proven.style.transformOrigin = A.rejected.style.transformOrigin = '0 80%';
+  const bump = t0 => 1 + .45 * (1 - paper(prog(t, t0, .4))) * (t >= t0 ? 1 : 0);
+  A.proven.style.transform = `scale(${bump(B(V[0]))})`;
+  A.rejected.style.transform = `scale(${Math.max(bump(B(V[1])), bump(B(V[2])))})`;
+
+  A.cards.forEach((c, i) => {
+    const t0 = B(V[i]);
+    ink(c.card, t, B(15.5), .3);
+    c.badge.style.display = 'inline-block'; c.badge.style.transformOrigin = '0 50%';
+    pop(c.badge, t, t0, 1.7, .24);
+    c.verdict.forEach((el, k) => ink(el, t, t0 + .06 + k * .07, .3));
+    const flash = t >= t0 ? 1 - prog(t, t0, .7) : 0, col = c.proven ? '33,107,75' : '163,72,56';
+    c.card.style.boxShadow = flash > 0 ? `0 0 0 ${3 * flash}px rgba(${col},${.55 * flash})` : 'none';
+    c.card.style.borderColor = flash > 0 ? `rgba(${col},${.25 + .75 * flash})` : '';
+  });
+  // the stapler's proof record opens on the click
+  const rec = A.cards[2].record; rec.open = b >= 25;
+  if (rec.open) [...rec.children].slice(1).forEach((el, k) => ink(el, t, B(25) + .03 + k * .045, .28));
+  A.mark.style.backgroundSize = `${paper(prog(t, B(26), .4)) * 100}% 100%`;
+
+  // camera: the dialog's own scroll
+  const d = A.det, oh = A.overview.offsetHeight, pin = 14 + oh + 14 + 6;
+  const sCompile = Math.max(0, topIn(d, A.overview) + oh + 26 - d.clientHeight);
+  const sCard = i => topIn(d, A.cards[i].card) - pin;
+  const sRecord = topIn(d, A.cards[2].record) - pin - 96;
+  d.scrollTop = seg(t, [[0, 0], [B(14.5), sCompile, .5], [B(16), sCard(0), .42], [B(18), sCard(1), .42], [B(20), sCard(2), .42], [B(24), sRecord, .4]]);
+}
+
+// ---------- captions, cursor ----------
+const caps = $$('#band .cap').map(el => ({ el, a: B(+el.dataset.in), z: B(+el.dataset.out) }));
+const kicks = $$('#band .kick').map(el => ({ el, a: B(+el.dataset.in), z: B(+el.dataset.out) }));
+function bandFrame(t) {
+  caps.forEach(c => { const on = t >= c.a && t < c.z; c.el.style.display = on ? 'block' : 'none'; if (!on) return;
+    inkWords(c.el, t, c.a, .05, .32); c.el.style.opacity = 1 - prog(t, c.z - .14, .12); });
+  kicks.forEach(k => { const on = t >= k.a && t < k.z; k.el.style.display = on ? 'block' : 'none'; if (!on) return;
+    k.el.style.opacity = Math.min(prog(t, k.a, .25), 1 - prog(t, k.z - .14, .12)); });
+}
+const cursor = $('#cursor'), ripple = $('#ripple');
+function stagePoint(el, fx = .5, fy = .5) { const r = el.getBoundingClientRect(); return [OFF_X + (r.left + r.width * fx) * SCALE, OFF_Y + (r.top + r.height * fy) * SCALE]; }
+function cursorFrame(t) {
+  const b = t / BEAT; let pos = null, click = null, alpha = 0;
+  if (b >= 9.6 && b < 12) { const to = stagePoint(A.send, .8, .78), from = [W / 2 + 515, 1040], p = io(prog(t, B(9.6), B(1.15)));
+    pos = [from[0] + (to[0] - from[0]) * p, from[1] + (to[1] - from[1]) * p - 60 * Math.sin(Math.PI * p)]; click = B(11);
+    alpha = Math.min(prog(t, B(9.6), .15), 1 - prog(t, B(11.5), .18)); }
+  else if (b >= 23.4 && b < 27.5) { const sum = A.cards[2].record.querySelector('summary'), to = stagePoint(sum, .1, .55);
+    to[0] = OFF_X + (sum.getBoundingClientRect().left + 62) * SCALE;
+    const from = [W / 2 + 495, 1050], p = io(prog(t, B(23.4), B(1.25)));
+    pos = [from[0] + (to[0] - from[0]) * p, from[1] + (to[1] - from[1]) * p - 40 * Math.sin(Math.PI * p)]; click = B(25);
+    alpha = Math.min(prog(t, B(23.4), .15), 1 - prog(t, B(26.9), .25)); }
+  cursor.style.display = pos ? 'block' : 'none'; ripple.style.display = 'none';
+  if (!pos) return;
+  const press = prog(t, click, .08) - prog(t, click + .08, .14);
+  cursor.style.opacity = alpha; cursor.style.transform = `translate(${pos[0] - 7}px, ${pos[1] - 4}px) scale(${1 - .14 * press})`;
+  if (t >= click && t < click + .45) { const p = paper(prog(t, click, .45));
+    ripple.style.display = 'block'; ripple.style.opacity = (1 - p) * .9; ripple.style.transform = `translate(${pos[0]}px, ${pos[1]}px) scale(${.2 + .8 * p})`; }
+}
+
+// ---------- the one entry point: every frame is a pure function of time ----------
+window.DURATION = B(TOTAL_BEATS); window.FPS = FPS;
+window.setTime = t => {
+  sceneFrame(t);
+  if (t < B(4) + OUT) hookFrame(t);
+  if (t >= B(4) && t < B(8) + OUT) revealFrame(t);
+  if (t >= B(8) && t < B(28) + OUT) { appFrame(Math.min(t, B(28) + OUT)); bandFrame(t); cursorFrame(t); }
+  if (t >= B(28)) outroFrame(t);
+};
+window.READY = new Promise(res => {
+  const go = async () => { initApp(); await document.fonts.ready; await frame.contentDocument.fonts.ready;
+    await Promise.all($$('img').map(i => i.decode ? i.decode().catch(() => {}) : 0)); window.setTime(0); res(true); };
+  if (frame.contentDocument && frame.contentDocument.readyState === 'complete' && $('#early-state', frame.contentDocument)) go(); else frame.addEventListener('load', go);
+});
+</script>
+</body>
+</html>

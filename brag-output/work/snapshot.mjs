@@ -1,0 +1,31 @@
+// Captures the real demo page (dashboard + both dialogs in their real states) as one static, script-free HTML file.
+import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright');
+import fs from 'fs';
+const css = fs.readFileSync('../../demo/public/styles.css', 'utf8');
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1350, height: 563 } });
+await p.goto('http://127.0.0.1:3100/');
+await p.waitForTimeout(1200);
+await p.click('#request-order');
+await p.click('[data-example-request^="65W"]');
+const requestDialog = await p.$eval('#request-dialog', e => e.outerHTML);
+await p.click('#send-request');
+await p.waitForTimeout(700);
+const early = { desc: await p.$eval('#receipt-description', e => e.textContent), note: await p.$eval('#tracking-note', e => e.textContent), summary: await p.$eval('#verification-summary', e => e.innerHTML) };
+await p.waitForFunction(() => /Processing complete/.test(document.querySelector('#receipt-description').textContent), null, { timeout: 60000 });
+await p.waitForTimeout(500);
+const html = await p.evaluate(({ requestDialog, early }) => {
+  document.querySelectorAll('script').forEach(s => s.remove());
+  document.querySelectorAll('link[rel=stylesheet],link[rel=icon]').forEach(s => s.remove());
+  document.querySelectorAll('dialog').forEach(d => { d.close?.(); d.removeAttribute('open'); });
+  document.querySelector('#request-dialog').outerHTML = requestDialog.replace(' open=""', '');
+  document.querySelectorAll('pre').forEach(x => x.textContent = '');
+  document.querySelector('#request-text').textContent = '';
+  const s = document.createElement('script'); s.type = 'application/json'; s.id = 'early-state'; s.textContent = JSON.stringify(early);
+  document.body.appendChild(s);
+  return '<!doctype html>' + document.documentElement.outerHTML;
+}, { requestDialog, early });
+const out = html.replace('</head>', `<style id="real-styles">\n${css}\n</style>\n<style id="staging"></style></head>`);
+fs.writeFileSync('app.html', out);
+console.log('app.html', out.length, JSON.stringify(early).slice(0, 400));
+await b.close();
